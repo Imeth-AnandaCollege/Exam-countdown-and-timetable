@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 8 Exam Schedule</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #7a0000, #ffcc00);
+      color: #fff;
+      padding: 0;
+    }
+    .header { text-align: center; padding: 40px 20px; }
+    .header img { width: 140px; height: auto; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); }
+    h1 { margin-top: 20px; font-size: 2.5rem; font-weight: bold; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+    .countdown-box {
+      margin: 20px auto; text-align: center; font-size: 3rem; padding: 25px;
+      width: 80%; max-width: 600px; background: rgba(0,0,0,0.35);
+      border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .exam-list { margin-top: 40px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .exam-card {
+      background: linear-gradient(135deg, #ffffff20, #00000040);
+      padding: 20px; border-radius: 16px; backdrop-filter: blur(6px);
+      color: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+    .exam-card.in-progress { box-shadow: 0 0 15px 5px #ffd700; }
+    .subject { font-size: 1.6rem; font-weight: bold; margin-bottom: 5px; }
+    .date-time { font-size: 1.1rem; opacity: 0.85; }
+    .status { font-weight: bold; font-size: 1.2rem; margin-top: 10px; }
+    .pending { color: #ff4d4d; }   /* Red */
+    .in-progress { color: #ffd700; } /* Yellow */
+    .done { color: #9cffb3; }       /* Green */
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="ananda_logo.png" alt="Ananda College Logo" />
+    <h1>Grade 8 Examination Schedule</h1>
+  </div>
+
+  <div class="countdown-box" id="countdown">Loading...</div>
+  <div id="motivation" style="text-align:center; font-size:1.6rem; margin-top:15px; text-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+
+  <div class="exam-list" id="examList"></div>
+  <audio autoplay loop>
+  <source src="1.mpeg" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+
+  <script>
+    const exams = [
+      { date: "2025-12-08", time: "07:45", end: "09:45", subject: "Sinhala Language" },
+      { date: "2025-12-08", time: "10:00", end: "12:00", subject: "Geography" },
+      { date: "2025-12-08", time: "12:15", end: "14:15", subject: "Practical & Technical Skills" },
+      { date: "2025-12-09", time: "07:45", end: "09:45", subject: "Buddhism" },
+      { date: "2025-12-09", time: "10:00", end: "12:00", subject: "Health" },
+      { date: "2025-12-09", time: "12:15", end: "14:15", subject: "Tamil" },
+      { date: "2025-12-10", time: "08:00", end: "10:00", subject: "English" },
+      { date: "2025-12-10", time: "10:30", end: "12:30", subject: "Aesthetic Subject" },
+      { date: "2025-12-11", time: "08:00", end: "10:00", subject: "ICT" },
+      { date: "2025-12-11", time: "11:00", end: "13:00", subject: "Pali & Sanskrit" },
+      { date: "2025-12-17", time: "08:00", end: "10:00", subject: "Citizenship Education" },
+      { date: "2025-12-17", time: "11:00", end: "13:00", subject: "Maths" },
+      { date: "2025-12-18", time: "08:00", end: "10:00", subject: "Science" },
+      { date: "2025-12-18", time: "11:00", end: "13:00", subject: "History" },
+      { date: "2025-12-19", time: "08:00", end: "10:00", subject: "Languages" }
+    ];
+
+    function getStatus(exam) {
+      const now = new Date();
+      const start = new Date(`${exam.date} ${exam.time}`);
+      const end = new Date(`${exam.date} ${exam.end}`);
+      if (now < start) return {text: 'Pending', className: 'pending'};
+      else if (now >= start && now <= end) return {text: 'In Progress', className: 'in-progress'};
+      else return {text: 'Completed', className: 'done'};
+    }
+
+    function renderExams() {
+      const list = document.getElementById('examList');
+      list.innerHTML = '';
+      exams.forEach(exam => {
+        const status = getStatus(exam);
+        const card = document.createElement('div');
+        card.className = 'exam-card';
+        if(status.className === 'in-progress') card.classList.add('in-progress');
+        card.innerHTML = `
+          <div class="subject">${exam.subject}</div>
+          <div class="date-time">${exam.date} | ${exam.time} to ${exam.end}</div>
+          <div class="status ${status.className}">${status.text}</div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function countdown() {
+  const target = new Date("2025-12-08 07:45");
+  const now = new Date();
+  const diff = target - now;
+  const countdownBox = document.getElementById('countdown');
+
+  if (diff <= 0) {
+    countdownBox.textContent = "Exams Started";
+    return;
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+  const secs = Math.floor((diff / 1000) % 60);
+
+  countdownBox.textContent = `${days}d ${hrs}h ${mins}m ${secs}s`;
+}
+
+
+    function updateMotivation() {
+      const now = new Date();
+      const firstExam = new Date(`${exams[0].date} ${exams[0].time}`);
+      const lastExamEnd = new Date(`${exams[exams.length-1].date} ${exams[exams.length-1].end}`);
+      const box = document.getElementById('motivation');
+
+      if(now < firstExam){
+        box.textContent = "Exams have not started so get ready! 📚💪";
+      } else if(now >= firstExam && now <= lastExamEnd){
+        let remaining = 0;
+        exams.forEach(exam => {
+          const end = new Date(`${exam.date} ${exam.end}`);
+          if(now < end) remaining++;
+        });
+        box.textContent = `🔥 Just ${remaining} more to go!!! 💪📚`;
+      } else {
+        box.textContent = "Exams complete !!! Enjoy & relax 🎉🏆";
+      }
+    }
+
+    function updateAll() {
+      renderExams();
+      countdown();
+      updateMotivation();
+    }
+
+    updateAll();
+    setInterval(updateAll, 1000);
+  </script>
+  <footer style="
+  text-align:center;
+  padding:25px 10px;
+  font-size:1.1rem;
+  color:#fff;
+  background:rgba(0,0,0,0.35);
+  backdrop-filter:blur(6px);
+  border-top:1px solid rgba(255,255,255,0.25);
+  margin-top:50px;
+  letter-spacing:0.5px;
+  text-shadow:0 1px 4px rgba(0,0,0,0.6);
+">
+  Designed by Imeth for Binol, Onitha, Inura, and Leshan
+</footer>
+<script>
+  const audio = new Audio('1.mpeg'); // Replace with your music file
+  audio.loop = true;
+
+  function playAudio() {
+    audio.play().catch(e => console.log("Autoplay blocked:", e));
+    // Remove listener after first play
+    window.removeEventListener('click', playAudio);
+    window.removeEventListener('keydown', playAudio);
+  }
+
+  // Listen for first user interaction
+  window.addEventListener('click', playAudio);
+  window.addEventListener('keydown', playAudio);
+</script>
+
+</body>
+</html>
